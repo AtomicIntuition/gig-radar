@@ -3,7 +3,7 @@ import './index.css';
 import type { Opportunity, SourceStatus, OpportunityCategory } from './types';
 import { SOURCES, REMOTE_SOURCES, LOCAL_SOURCES, BUFFALO_LOCATIONS, CATEGORIES } from './types';
 
-const API_URL = 'http://localhost:3001';
+const API_URL = import.meta.env.PROD ? 'https://gig-radar.onrender.com' : 'http://localhost:3001';
 
 function App() {
   const [query, setQuery] = useState('');
