@@ -44,16 +44,16 @@ app.get('/api/sources', (_req: Request, res: Response) => {
       { id: 'himalayas', name: 'Himalayas', description: 'Remote job search', type: 'remote' },
       { id: 'reddit', name: 'Reddit', description: 'r/forhire, r/slavelabour', type: 'remote' },
       { id: 'hn', name: 'Hacker News', description: 'Who is Hiring threads', type: 'remote' },
-      // Local job sources (Buffalo, NY)
+      // Local job sources
       { id: 'linkedin', name: 'LinkedIn', description: 'Professional network jobs', type: 'local' },
-      { id: 'craigslist', name: 'Craigslist', description: 'Buffalo area jobs & gigs', type: 'local' },
+      { id: 'craigslist', name: 'Craigslist', description: 'Local area jobs & gigs', type: 'local' },
       { id: 'talent', name: 'Talent.com', description: 'Job aggregator', type: 'local' },
     ]
   });
 });
 
-// Default location for Buffalo NY area
-const DEFAULT_LOCATION = 'Buffalo, NY';
+// Default location (empty - user can specify any location)
+const DEFAULT_LOCATION = '';
 
 // Search endpoint with Server-Sent Events for streaming results
 app.post('/api/search', async (req: Request, res: Response) => {
@@ -208,7 +208,7 @@ app.listen(PORT, () => {
   ║   ├── Jobicy, Arbeitnow, Working Nomads, Himalayas            ║
   ║   └── Reddit, Hacker News                                     ║
   ║                                                               ║
-  ║   LOCAL SOURCES (3 - Buffalo, NY):                            ║
+  ║   LOCAL SOURCES (3):                                          ║
   ║   └── LinkedIn, Craigslist, Talent.com                        ║
   ║                                                               ║
   ║   Total: 12 sources                                           ║

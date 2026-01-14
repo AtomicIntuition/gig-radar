@@ -63,27 +63,15 @@ export const REMOTE_SOURCES = [
   { id: 'hn', name: 'Hacker News', description: 'Who is Hiring threads' },
 ] as const;
 
-// Local job sources - Buffalo, NY (3 working)
+// Local job sources
 export const LOCAL_SOURCES = [
   { id: 'linkedin', name: 'LinkedIn', description: 'Professional network' },
-  { id: 'craigslist', name: 'Craigslist', description: 'Buffalo jobs & gigs' },
+  { id: 'craigslist', name: 'Craigslist', description: 'Local jobs & gigs' },
   { id: 'talent', name: 'Talent.com', description: 'Job aggregator' },
 ] as const;
 
 // All sources combined
 export const SOURCES = [...REMOTE_SOURCES, ...LOCAL_SOURCES];
-
-// Buffalo NY area locations
-export const BUFFALO_LOCATIONS = [
-  { id: 'buffalo', name: 'Buffalo, NY', label: 'Buffalo' },
-  { id: 'cheektowaga', name: 'Cheektowaga, NY', label: 'Cheektowaga' },
-  { id: 'williamsville', name: 'Williamsville, NY', label: 'Williamsville' },
-  { id: 'amherst', name: 'Amherst, NY', label: 'Amherst' },
-  { id: 'depew', name: 'Depew, NY', label: 'Depew' },
-  { id: 'tonawanda', name: 'Tonawanda, NY', label: 'Tonawanda' },
-  { id: 'kenmore', name: 'Kenmore, NY', label: 'Kenmore' },
-  { id: 'lackawanna', name: 'Lackawanna, NY', label: 'Lackawanna' },
-] as const;
 
 export const CATEGORIES: { id: OpportunityCategory; label: string; icon: string }[] = [
   { id: 'freelance', label: 'Freelance', icon: '💼' },

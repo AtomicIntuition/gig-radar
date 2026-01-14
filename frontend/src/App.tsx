@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import './index.css';
 import type { Opportunity, SourceStatus, OpportunityCategory } from './types';
-import { SOURCES, REMOTE_SOURCES, LOCAL_SOURCES, BUFFALO_LOCATIONS, CATEGORIES } from './types';
+import { SOURCES, REMOTE_SOURCES, LOCAL_SOURCES, CATEGORIES } from './types';
 
 const API_URL = import.meta.env.PROD ? 'https://gig-radar.onrender.com' : 'http://localhost:3001';
 
@@ -15,7 +15,7 @@ function App() {
   const [selectedSources, setSelectedSources] = useState<string[]>(SOURCES.map(s => s.id));
   const [selectedCategories, setSelectedCategories] = useState<OpportunityCategory[]>([]);
   const [fastPayOnly, setFastPayOnly] = useState(false);
-  const [location, setLocation] = useState('Buffalo, NY');
+  const [location, setLocation] = useState('');
   const [showFilters, setShowFilters] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [searchMode, setSearchMode] = useState<'all' | 'remote' | 'local'>('all');
@@ -121,34 +121,36 @@ function App() {
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <header className="sticky top-0 z-50 bg-zinc-950/80 backdrop-blur-xl border-b border-zinc-800/50">
-        <div className="max-w-6xl mx-auto px-4 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center">
-                <span className="text-xl font-bold text-zinc-900">$</span>
+      <header className="sticky top-0 z-50 bg-zinc-950/90 backdrop-blur-xl border-b border-zinc-800/50 shadow-lg">
+        <div className="max-w-6xl mx-auto px-4 py-3 sm:py-4">
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center flex-shrink-0">
+                <svg className="w-5 h-5 sm:w-6 sm:h-6 text-zinc-900" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
               </div>
               <div>
-                <h1 className="text-lg font-bold text-white">GigRadar</h1>
-                <p className="text-xs text-zinc-500">12 sources connected</p>
+                <h1 className="text-base sm:text-lg font-bold text-white tracking-tight">GigRadar</h1>
+                <p className="text-xs text-zinc-500 hidden xs:block">12 integrated sources</p>
               </div>
             </div>
             {filteredOpportunities.length > 0 && (
               <div className="text-right">
-                <div className="text-2xl font-bold text-emerald-400">{filteredOpportunities.length}</div>
-                <div className="text-xs text-zinc-500">opportunities</div>
+                <div className="text-xl sm:text-2xl font-bold text-emerald-400">{filteredOpportunities.length}</div>
+                <div className="text-xs text-zinc-500">results</div>
               </div>
             )}
           </div>
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 py-8">
+      <main className="max-w-6xl mx-auto px-4 py-6 sm:py-8">
         {/* Mode Selector */}
-        <div className="flex gap-2 mb-4">
+        <div className="flex gap-2 mb-4 overflow-x-auto pb-1 -mx-4 px-4 sm:mx-0 sm:px-0">
           <button
             onClick={() => handleModeChange('all')}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all border ${
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all border whitespace-nowrap ${
               searchMode === 'all'
                 ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
                 : 'bg-zinc-800/50 text-zinc-400 border-zinc-700/50 hover:text-white'
@@ -158,7 +160,7 @@ function App() {
           </button>
           <button
             onClick={() => handleModeChange('remote')}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all border ${
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all border whitespace-nowrap ${
               searchMode === 'remote'
                 ? 'bg-violet-500/15 text-violet-400 border-violet-500/30'
                 : 'bg-zinc-800/50 text-zinc-400 border-zinc-700/50 hover:text-white'
@@ -168,13 +170,13 @@ function App() {
           </button>
           <button
             onClick={() => handleModeChange('local')}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all border ${
+            className={`px-4 py-2 rounded-lg text-sm font-medium transition-all border whitespace-nowrap ${
               searchMode === 'local'
                 ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
                 : 'bg-zinc-800/50 text-zinc-400 border-zinc-700/50 hover:text-white'
             }`}
           >
-            Buffalo Area (3)
+            Local Area (3)
           </button>
         </div>
 
@@ -195,36 +197,35 @@ function App() {
               />
             </div>
 
-            {/* Location selector for local searches */}
+            {/* Location input for local searches */}
             {(searchMode === 'local' || searchMode === 'all') && (
-              <select
+              <input
+                type="text"
+                placeholder="Enter city, state, or zip code"
                 value={location}
                 onChange={e => setLocation(e.target.value)}
-                className="input-field w-full sm:w-48"
-              >
-                {BUFFALO_LOCATIONS.map(loc => (
-                  <option key={loc.id} value={loc.name}>{loc.label}</option>
-                ))}
-                <option value="Buffalo, NY">Buffalo Metro</option>
-              </select>
+                onKeyDown={e => e.key === 'Enter' && handleSearch()}
+                className="input-field w-full sm:w-64"
+              />
             )}
 
             <button
               onClick={() => handleSearch()}
               disabled={isSearching}
-              className="btn-primary flex items-center justify-center gap-2 min-w-[130px]"
+              className="btn-primary flex items-center justify-center gap-2 min-w-[120px] sm:min-w-[130px]"
             >
               {isSearching ? (
                 <>
                   <Spinner />
-                  <span>Scanning...</span>
+                  <span className="hidden xs:inline">Scanning</span>
+                  <span className="xs:hidden">...</span>
                 </>
               ) : (
                 <>
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                   </svg>
-                  <span>Search All</span>
+                  <span>Search</span>
                 </>
               )}
             </button>
@@ -283,7 +284,7 @@ function App() {
               {/* Local Sources */}
               <div>
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-sm font-medium text-amber-400">Buffalo Area Sources (3)</span>
+                  <span className="text-sm font-medium text-amber-400">Local Area Sources (3)</span>
                   <button
                     onClick={() => {
                       const allSelected = localSourceIds.every(id => selectedSources.includes(id));
@@ -391,20 +392,32 @@ function App() {
 
         {/* Empty State */}
         {filteredOpportunities.length === 0 && !isSearching && (
-          <div className="text-center py-20">
-            <div className="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-zinc-800/50 border border-zinc-700/50 mb-6">
-              <span className="text-4xl">👑</span>
+          <div className="text-center py-16 px-4">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500/10 to-violet-500/10 border border-zinc-700/50 mb-6">
+              <svg className="w-8 h-8 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
             </div>
-            <h2 className="text-xl font-semibold text-white mb-2">The King Job Finder</h2>
-            <p className="text-zinc-500 mb-8 max-w-md mx-auto">
-              Search across 12 job platforms - 9 remote + 3 Buffalo area local sources.
+            <h2 className="text-2xl font-bold text-white mb-3">Multi-Source Job Aggregation</h2>
+            <p className="text-zinc-400 mb-4 max-w-lg mx-auto leading-relaxed">
+              Real-time search across 12 curated platforms. Advanced filtering for remote positions and local area opportunities.
             </p>
-            <div className="flex flex-wrap justify-center gap-2">
-              {['developer', 'nursing', 'retail', 'warehouse', 'customer service', 'writing'].map(term => (
+            <div className="flex items-center justify-center gap-6 mb-10 text-sm text-zinc-500">
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 rounded-full bg-violet-500"></div>
+                <span>9 Remote Sources</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 rounded-full bg-amber-500"></div>
+                <span>3 Local Sources</span>
+              </div>
+            </div>
+            <div className="flex flex-wrap justify-center gap-2 max-w-2xl mx-auto">
+              {['developer', 'nursing', 'retail', 'warehouse', 'customer service', 'writing', 'data analyst', 'project manager'].map(term => (
                 <button
                   key={term}
                   onClick={() => { setQuery(term); handleSearch(term); }}
-                  className="px-4 py-2 rounded-lg bg-zinc-800/50 border border-zinc-700/50 text-zinc-400 hover:text-white hover:border-zinc-600 transition-all text-sm"
+                  className="px-4 py-2 rounded-lg bg-zinc-800/50 border border-zinc-700/50 text-zinc-400 hover:text-white hover:border-emerald-500/50 hover:bg-zinc-800 transition-all text-sm font-medium"
                 >
                   {term}
                 </button>
@@ -428,27 +441,27 @@ function App() {
 
 function OpportunityCard({ opportunity, index }: { opportunity: Opportunity; index: number }) {
   const categoryInfo = CATEGORIES.find(c => c.id === opportunity.category);
-  const isLocal = opportunity.tags.some(t => t.includes('Local') || t.includes('Buffalo') || t.includes('NY'));
+  const isLocal = ['linkedin', 'craigslist', 'talent'].includes(opportunity.source.toLowerCase());
 
   return (
     <div
-      className="card card-hover p-5 animate-fadeIn"
+      className="card card-hover p-4 sm:p-5 animate-fadeIn"
       style={{ animationDelay: `${Math.min(index * 30, 300)}ms` }}
     >
-      <div className="flex items-start gap-4">
+      <div className="flex items-start gap-3 sm:gap-4">
         <div className="flex-1 min-w-0">
           {/* Tags */}
-          <div className="flex flex-wrap items-center gap-2 mb-3">
-            <span className={`tag ${isLocal ? 'bg-amber-500/15 text-amber-400 border-amber-500/20' : 'tag-source'}`}>
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mb-2 sm:mb-3">
+            <span className={`tag text-xs ${isLocal ? 'bg-amber-500/15 text-amber-400 border-amber-500/20' : 'tag-source'}`}>
               {opportunity.source}
             </span>
             {categoryInfo && (
-              <span className="tag tag-category">
+              <span className="tag tag-category text-xs">
                 {categoryInfo.icon} {categoryInfo.label}
               </span>
             )}
             {opportunity.fastPay && (
-              <span className="tag tag-fastpay">
+              <span className="tag tag-fastpay text-xs">
                 <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clipRule="evenodd" />
                 </svg>
@@ -456,14 +469,14 @@ function OpportunityCard({ opportunity, index }: { opportunity: Opportunity; ind
               </span>
             )}
             {isLocal && (
-              <span className="tag bg-emerald-500/15 text-emerald-400 border-emerald-500/20">
-                Buffalo Area
+              <span className="tag bg-emerald-500/15 text-emerald-400 border-emerald-500/20 text-xs">
+                Local
               </span>
             )}
           </div>
 
           {/* Title */}
-          <h3 className="text-base font-semibold text-white mb-2 leading-snug">
+          <h3 className="text-sm sm:text-base font-semibold text-white mb-1.5 sm:mb-2 leading-snug">
             <a
               href={opportunity.link}
               target="_blank"
@@ -475,12 +488,12 @@ function OpportunityCard({ opportunity, index }: { opportunity: Opportunity; ind
           </h3>
 
           {/* Description */}
-          <p className="text-sm text-zinc-400 line-clamp-2 mb-3">
+          <p className="text-xs sm:text-sm text-zinc-400 line-clamp-2 mb-2 sm:mb-3 leading-relaxed">
             {opportunity.description}
           </p>
 
           {/* Meta */}
-          <div className="flex flex-wrap items-center gap-4 text-sm">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs sm:text-sm">
             {opportunity.pay && (
               <span className="text-emerald-400 font-semibold">{opportunity.pay}</span>
             )}
@@ -491,7 +504,7 @@ function OpportunityCard({ opportunity, index }: { opportunity: Opportunity; ind
 
           {/* Tags */}
           {opportunity.tags.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-1.5">
+            <div className="mt-2 sm:mt-3 flex flex-wrap gap-1.5">
               {opportunity.tags.slice(0, 4).map(tag => (
                 <span key={tag} className="tag tag-skill text-xs">{tag}</span>
               ))}
@@ -504,9 +517,9 @@ function OpportunityCard({ opportunity, index }: { opportunity: Opportunity; ind
           href={opportunity.link}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex-shrink-0 w-10 h-10 rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center text-zinc-400 hover:text-emerald-400 hover:border-emerald-500/50 transition-all"
+          className="flex-shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-zinc-800 border border-zinc-700 flex items-center justify-center text-zinc-400 hover:text-emerald-400 hover:border-emerald-500/50 transition-all"
         >
-          <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
           </svg>
         </a>
