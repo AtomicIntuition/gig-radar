@@ -25,6 +25,27 @@ export type OpportunityCategory =
   | 'writing'
   | 'customer-service'
   | 'data-entry'
+  | 'healthcare'
+  | 'sales-marketing'
+  | 'education'
+  | 'finance-accounting'
+  | 'legal'
+  | 'manufacturing'
+  | 'construction-trades'
+  | 'transportation-delivery'
+  | 'retail'
+  | 'hospitality-food'
+  | 'real-estate'
+  | 'hr'
+  | 'project-management'
+  | 'operations-management'
+  | 'security'
+  | 'cleaning-maintenance'
+  | 'warehouse'
+  | 'consulting'
+  | 'science-research'
+  | 'social-services'
+  | 'nonprofit'
   | 'other';
 
 export interface SearchFilters {
@@ -83,4 +104,25 @@ export const CATEGORIES: { id: OpportunityCategory; label: string; icon: string 
   { id: 'writing', label: 'Writing', icon: '✍️' },
   { id: 'customer-service', label: 'Support', icon: '🎧' },
   { id: 'data-entry', label: 'Data Entry', icon: '📊' },
+  { id: 'healthcare', label: 'Healthcare', icon: '🏥' },
+  { id: 'sales-marketing', label: 'Sales & Marketing', icon: '📈' },
+  { id: 'education', label: 'Education', icon: '📚' },
+  { id: 'finance-accounting', label: 'Finance', icon: '💰' },
+  { id: 'legal', label: 'Legal', icon: '⚖️' },
+  { id: 'manufacturing', label: 'Manufacturing', icon: '🏭' },
+  { id: 'construction-trades', label: 'Construction', icon: '🔨' },
+  { id: 'transportation-delivery', label: 'Transportation', icon: '🚚' },
+  { id: 'retail', label: 'Retail', icon: '🛒' },
+  { id: 'hospitality-food', label: 'Hospitality', icon: '🍽️' },
+  { id: 'real-estate', label: 'Real Estate', icon: '🏘️' },
+  { id: 'hr', label: 'Human Resources', icon: '👥' },
+  { id: 'project-management', label: 'Project Mgmt', icon: '📋' },
+  { id: 'operations-management', label: 'Operations', icon: '⚙️' },
+  { id: 'security', label: 'Security', icon: '🛡️' },
+  { id: 'cleaning-maintenance', label: 'Cleaning', icon: '🧹' },
+  { id: 'warehouse', label: 'Warehouse', icon: '📦' },
+  { id: 'consulting', label: 'Consulting', icon: '🤝' },
+  { id: 'science-research', label: 'Science', icon: '🔬' },
+  { id: 'social-services', label: 'Social Services', icon: '🤲' },
+  { id: 'nonprofit', label: 'Nonprofit', icon: '❤️' },
 ];
